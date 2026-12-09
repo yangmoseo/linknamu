@@ -1,17 +1,58 @@
 @import "tailwindcss";
 
-:root {
-  color-scheme: light dark;
+/* html.dark 클래스로 다크 모드 전환 (ThemeToggle이 제어) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans:
+    "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+    system-ui, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic",
+    sans-serif;
 }
 
-/* 사진 가장자리를 사방으로 부드럽게 흐려지게 하는 마스크 */
-.fade-edges {
-  -webkit-mask-image:
-    linear-gradient(to right, transparent, #000 15%, #000 85%, transparent),
-    linear-gradient(to bottom, transparent, #000 15%, #000 85%, transparent);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to right, transparent, #000 15%, #000 85%, transparent),
-    linear-gradient(to bottom, transparent, #000 15%, #000 85%, transparent);
-  mask-composite: intersect;
+:root {
+  color-scheme: light;
+}
+:root.dark {
+  color-scheme: dark;
+}
+
+/* ── 배경 ─────────────────────────────────────────────
+   body 뒤에 고정 레이어를 깔아 스크롤해도 그라데이션이 유지되게 함
+   (background-attachment: fixed는 iOS에서 동작하지 않음) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  /* Light: 크림 바탕 위에 피치·로즈·버터 톤의 부드러운 빛 */
+  background:
+    radial-gradient(60% 45% at 15% 0%, rgba(255, 196, 160, 0.55), transparent 70%),
+    radial-gradient(55% 40% at 95% 20%, rgba(250, 190, 205, 0.45), transparent 70%),
+    radial-gradient(70% 50% at 50% 100%, rgba(253, 226, 175, 0.55), transparent 70%),
+    linear-gradient(180deg, #fdf8f3 0%, #fbf1e8 100%);
+}
+
+/* Dark: 깊은 남색 바탕 + 시안·바이올렛 네온 빛 + 희미한 그리드 */
+.dark body::before {
+  background:
+    radial-gradient(55% 40% at 10% 0%, rgba(34, 211, 238, 0.16), transparent 70%),
+    radial-gradient(50% 40% at 100% 25%, rgba(139, 92, 246, 0.2), transparent 70%),
+    radial-gradient(60% 45% at 50% 105%, rgba(217, 70, 239, 0.12), transparent 70%),
+    linear-gradient(180deg, #070a14 0%, #05060c 100%);
+}
+.dark body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(148, 197, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 197, 255, 0.05) 1px, transparent 1px);
+  background-size: 44px 44px;
+  /* 가운데만 살짝 보이고 가장자리로 갈수록 사라지게 */
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000, transparent 75%);
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000, transparent 75%);
 }
