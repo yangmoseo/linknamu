@@ -48,7 +48,7 @@ function CardContent({ link, note }: { link: LinkItem; note?: string }) {
         )}
       </span>
       {/* 아이콘과 관계없이 제목은 카드 정중앙에 (와이어프레임 기준) */}
-      <span className="w-full px-9 text-center text-[15px] font-semibold tracking-tight text-stone-800 dark:text-slate-100">
+      <span className="w-full px-16 text-center text-[15px] font-semibold tracking-tight text-stone-800 dark:text-slate-100">
         {link.title}
         {note && (
           <span className="ml-2 text-xs font-medium tracking-normal text-stone-400 dark:text-slate-500">
@@ -60,7 +60,13 @@ function CardContent({ link, note }: { link: LinkItem; note?: string }) {
   );
 }
 
-export default function LinkCard({ link }: { link: LinkItem }) {
+type Props = {
+  link: LinkItem;
+  count: number;
+  onClick?: () => void;
+};
+
+export default function LinkCard({ link, count, onClick }: Props) {
   // 주소가 아직 없는 링크는 클릭되지 않는 카드로 표시
   if (!link.url) {
     return (
@@ -77,23 +83,20 @@ export default function LinkCard({ link }: { link: LinkItem }) {
       href={link.url}
       // mailto: 등은 새 탭을 열 필요가 없음
       {...(isExternal && { target: "_blank", rel: "noopener noreferrer" })}
-      onClick={() => recordClick(link.id)}
+      onClick={() => {
+        recordClick(link.id);
+        onClick?.();
+      }}
       className={`${cardBase} ${cardHover}`}
     >
       <CardContent link={link} />
-      {/* 호버 시에만 은은하게 나타나는 화살표 */}
-      <svg
-        className="absolute right-6 size-4 text-stone-400 opacity-0 transition-opacity duration-300 group-hover:opacity-100 dark:text-cyan-300/70"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden
+      {/* 클릭 수: 카드 오른쪽에 작은 글씨 */}
+      <span
+        className="absolute right-6 text-xs font-medium tabular-nums text-stone-400 transition-colors duration-300 group-hover:text-stone-500 dark:text-slate-500 dark:group-hover:text-cyan-300/80"
+        aria-label={`클릭 ${count}회`}
       >
-        <path d="M7 17L17 7M9 7h8v8" />
-      </svg>
+        {count.toLocaleString("ko-KR")}회
+      </span>
     </a>
   );
 }
